@@ -521,3 +521,127 @@
                     </ul>
                     <a href="https://wa.me/919562429031?text=ഹലോ,%20Washing%20Machine%20സർവീസ്%20ആവശ്യമുണ്ട്." target="_blank" class="card-link">Washing Machine ബുക്ക് ചെയ്യുക →</a>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section gallery-section" id="works">
+        <div class="container">
+            <div class="section-title">
+                <h3>ഞങ്ങളുടെ വർക്കുകൾ (Our Works)</h3>
+                <p>ഞങ്ങൾ പൂർത്തിയാക്കിയ എസി, ഫ്രിഡ്ജ്, വാഷിംഗ് മെഷീൻ സർവീസുകളുടെ കാഴ്ചകൾ</p>
+            </div>
+            <div class="gallery-grid" id="worksGrid"></div>
+        </div>
+    </section>
+
+    <section class="container">
+        <div class="features-box">
+            <div class="feature-item">
+                <div style="font-size: 2rem;">🏠</div>
+                <h5>ഹോം സർവീസ് അവൈലബിൾ</h5>
+                <p>നിങ്ങളുടെ വീട്ടിലെത്തി വേഗത്തിലുള്ള സർവീസ് സൗകര്യം</p>
+            </div>
+            <div class="feature-item">
+                <div style="font-size: 2rem;">💰</div>
+                <h5>മിതമായ നിരക്ക്</h5>
+                <p>അമിത ചാർജുകളില്ലാതെ ന്യായമായ സർവീസ് നിരക്കുകൾ</p>
+            </div>
+            <div class="feature-item">
+                <div style="font-size: 2rem;">🛠️</div>
+                <h5>വിദഗ്ധ പരിശോധന</h5>
+                <p>കൃത്യമായ തകരാർ കണ്ടെത്തി വിശ്വസ്തമായി പരിഹരിക്കുന്നു</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="book">
+        <div class="container">
+            <div class="section-title">
+                <h3>വേഗത്തിൽ സർവീസ് ബുക്ക് ചെയ്യാം</h3>
+                <p>താഴെ വിവരങ്ങൾ നൽകിയാൽ നേരിട്ട് WhatsApp വഴി മെസ്സേജ് അയക്കാം</p>
+            </div>
+
+            <div class="booking-card">
+                <form onsubmit="sendToWhatsApp(event)">
+                    <div class="form-group">
+                        <label>നിങ്ങളുടെ പേര് (Name)</label>
+                        <input type="text" id="custName" placeholder="നിങ്ങളുടെ പേര് നൽകുക" required>
+                    </div>
+                    <div class="form-group">
+                        <label>കോൺടാക്ട് നമ്പർ (Contact / WhatsApp Number)</label>
+                        <input type="tel" id="custPhone" placeholder="10 അക്ക ഫോൺ നമ്പർ നൽകുക" pattern="[0-9+\-\s]{7,15}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>സ്ഥലം (Location)</label>
+                        <input type="text" id="custPlace" placeholder="നിങ്ങളുടെ സ്ഥലം നൽകുക" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ഏത് ഉപകരണമാണ്? (Appliance)</label>
+                        <select id="appliance">
+                            <option value="Air Conditioner (AC)">Air Conditioner (AC)</option>
+                            <option value="Refrigerator / Fridge">Refrigerator / Fridge</option>
+                            <option value="Washing Machine">Washing Machine</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>പ്രശ്നം ചുരുക്കത്തിൽ (Issue Details)</label>
+                        <textarea id="issue" rows="3" placeholder="ഉദാ: തണുപ്പ് കുറവാണ് / വെള്ളം പോകുന്നില്ല..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">💬 WhatsApp വഴി അയക്കുക</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <h4>Chill Point (ചിൽ പോയിന്റ്)</h4>
+            <p>AC, Refrigerator & Washing Machine Repair Service</p>
+            <p>🏠 ഹോം സർവീസ് അവൈലബിൾ (Home Service Available)</p>
+            <p>📞 WhatsApp & Call: <strong>9562429031</strong></p>
+            <div class="copyright">
+                © 2026 Chill Point. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        fetch('works/works.json')
+            .then(res => res.json())
+            .then(items => {
+                const grid = document.getElementById('worksGrid');
+                if (!items || !items.length) return;
+                grid.innerHTML = items.map(item => {
+                    const media = item.type === 'video'
+                        ? `<video src="${item.file}" controls preload="metadata" class="work-media"></video>`
+                        : `<img src="${item.file}" alt="${item.title}" class="work-media">`;
+                    return `
+                        <div class="work-item">
+                            ${media}
+                            <div class="work-info">
+                                <h5>${item.title}</h5>
+                                <p>${item.desc || ''}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            })
+            .catch(() => {});
+
+        function sendToWhatsApp(e) {
+            e.preventDefault();
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const place = document.getElementById('custPlace').value;
+            const appliance = document.getElementById('appliance').value;
+            const issue = document.getElementById('issue').value;
+
+            const message = `ഹലോ Chill Point,%0A*പുതിയ സർവീസ് ബുക്കിംഗ്*%0A-----------------%0A*പേര്:* ${name}%0A*ഫോൺ നമ്പർ:* ${phone}%0A*സ്ഥലം:* ${place}%0A*ഉപകരണം:* ${appliance}%0A*പ്രശ്നം:* ${issue || 'പരിശോധിക്കണം'}`;
+
+            window.open(`https://wa.me/919562429031?text=${message}`, '_blank');
+        }
+    </script>
+
+</body>
+</html>
