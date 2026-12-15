@@ -609,15 +609,13 @@
                             <option value="5">★★★★★ (5 / 5 - വളരെ മികച്ചത്)</option>
                             <option value="4">★★★★☆ (4 / 5 - നല്ലത്)</option>
                             <option value="3">★★★☆☆ (3 / 5 - തൃപ്തികരം)</option>
-                            <option value="2">★★☆☆☆ (2 / 5 - മോശം )</option>
-                            <option value="1">★☆☆☆☆ (1 / 5 - വളരെ മോശം )</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label>അഭിപ്രായം (Your Feedback)</label>
                         <textarea id="revComment" rows="3" placeholder="സർവീസിനെക്കുറിച്ചുള്ള നിങ്ങളുടെ അഭിപ്രായം എഴുതുക..." required></textarea>
                     </div>
-                    <button type="submit" class="submit-btn submit-btn-blue">⭐ അഭിപ്രായം ചേർക്കുക & WhatsApp-ൽ അയക്കുക</button>
+                    <button type="submit" class="submit-btn submit-btn-blue">⭐ അഭിപ്രായം ചേർക്കുക</button>
                 </form>
             </div>
         </div>
@@ -695,7 +693,7 @@
     </footer>
 
     <script>
-        const REVIEWS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9dkxvcq9KywSUPfBJsUWfAvxPI4MMCW9R1WhH6CsebNJr2XQ_dYjJrMvw_HPXxKzvWQ/exec";
+        const REVIEWS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwStlurCz19lNgtDiTuRw9DAHxObvXdJeLlu1jRRx7VFEx_FoBYffASUlOuC7Ctr1D0GA/exec";
         const STORAGE_KEY = 'chillpoint_reviews_v1';
 
         fetch('works/works.json')
@@ -795,6 +793,13 @@
             const comment = document.getElementById('revComment').value.trim();
             if (!name || !comment) return;
 
+            const btn = e.target.querySelector('button[type="submit"]');
+            const oldText = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'സേവ് ചെയ്യുന്നു...';
+            }
+
             const newItem = { name, place, rating, comment };
             saveLocalReview(newItem);
             loadReviews();
@@ -811,9 +816,12 @@
                 } catch (_) {}
             }
 
-            const stars = '★'.repeat(rating);
-            const msg = `ഹലോ Chill Point,%0A*പുതിയ കസ്റ്റമർ അഭിപ്രായം*%0A-----------------%0A*പേര്:* ${encodeURIComponent(name)}%0A*സ്ഥലം:* ${encodeURIComponent(place || 'നൽകിയിട്ടില്ല')}%0A*റേറ്റിംഗ്:* ${encodeURIComponent(stars)} (${rating}/5)%0A*അഭിപ്രായം:* ${encodeURIComponent(comment)}`;
-            window.open(`https://wa.me/919562429031?text=${msg}`, '_blank');
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = oldText || '⭐ അഭിപ്രായം ചേർക്കുക';
+            }
+
+            alert('നന്ദി! നിങ്ങളുടെ അഭിപ്രായം വിജയകരമായി രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
         }
 
         loadReviews();
