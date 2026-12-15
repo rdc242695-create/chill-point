@@ -322,7 +322,6 @@
             color: var(--text-muted);
         }
 
-        /* Customer Reviews Section */
         .reviews-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -694,6 +693,9 @@
     </footer>
 
     <script>
+        const REVIEWS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwStlurCz19lNgtDiTuRw9DAHxObvXdJeLlu1jRRx7VFEx_FoBYffASUlOuC7Ctr1D0GA/exec";
+        const STORAGE_KEY = 'chillpoint_reviews_v1';
+
         fetch('works/works.json')
             .then(res => res.json())
             .then(items => {
@@ -716,44 +718,53 @@
             })
             .catch(() => {});
 
-        const STORAGE_KEY = 'chillpoint_reviews_v1';
-        let baseReviews = [
-            {
-                name: "അനസ്",
-                place: "കൊണ്ടോട്ടി",
-                rating: 5,
-                comment: "AC വാട്ടർ ജെറ്റ് സർവീസ് വളരെ കൃത്യമായി ചെയ്തു തന്നു. തണുപ്പ് നന്നായി കൂടി."
-            },
-            {
-                name: "ശ്രീജിത്ത്",
-                place: "കരിപ്പൂർ",
-                rating: 5,
-                comment: "ഫ്രിഡ്ജിന്റെ തകരാർ വേഗത്തിൽ കണ്ടെത്തി ശരിയാക്കി. മിതമായ നിരക്കായിരുന്നു."
+        function getLocalReviews() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            } catch (_) {
+                return [];
             }
-        ];
+        }
+
+        function saveLocalReview(item) {
+            const list = getLocalReviews();
+            list.unshift(item);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (_) {}
+        }
 
         function loadReviews() {
-            let localReviews = [];
-            try {
-                localReviews = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            } catch (_) {}
+            const localReviews = getLocalReviews();
+            renderReviews(localReviews);
 
-            fetch('reviews/reviews.json')
-                .then(res => res.ok ? res.json() : null)
-                .then(fileReviews => {
-                    const combined = Array.isArray(fileReviews) && fileReviews.length
-                        ? [...localReviews, ...fileReviews]
-                        : [...localReviews, ...baseReviews];
-                    renderReviews(combined);
+            if (!REVIEWS_SCRIPT_URL) return;
+
+            fetch(REVIEWS_SCRIPT_URL)
+                .then(res => res.json())
+                .then(data => {
+                    const sheetReviews = data && Array.isArray(data.reviews) ? data.reviews : [];
+                    const merged = [...sheetReviews];
+                    localReviews.forEach(lr => {
+                        const exists = sheetReviews.some(sr =>
+                            sr.name === lr.name && sr.comment === lr.comment
+                        );
+                        if (!exists) merged.unshift(lr);
+                    });
+                    renderReviews(merged);
                 })
                 .catch(() => {
-                    renderReviews([...localReviews, ...baseReviews]);
+                    renderReviews(localReviews);
                 });
         }
 
         function renderReviews(list) {
             const grid = document.getElementById('reviewsGrid');
             if (!grid) return;
+            if (!list || !list.length) {
+                grid.innerHTML = '<p style="text-align:center;color:var(--text-muted);grid-column:1/-1;">ആദ്യത്തെ അഭിപ്രായം താഴെ രേഖപ്പെടുത്താം.</p>';
+                return;
+            }
             grid.innerHTML = list.map(r => {
                 const count = Math.max(1, Math.min(5, Number(r.rating) || 5));
                 const stars = '★'.repeat(count) + '☆'.repeat(5 - count);
@@ -774,7 +785,7 @@
             }[m]));
         }
 
-        function submitReview(e) {
+        async function submitReview(e) {
             e.preventDefault();
             const name = document.getElementById('revName').value.trim();
             const place = document.getElementById('revPlace').value.trim();
@@ -783,17 +794,20 @@
             if (!name || !comment) return;
 
             const newItem = { name, place, rating, comment };
-            let localReviews = [];
-            try {
-                localReviews = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            } catch (_) {}
-            localReviews.unshift(newItem);
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(localReviews));
-            } catch (_) {}
-
+            saveLocalReview(newItem);
             loadReviews();
             e.target.reset();
+
+            if (REVIEWS_SCRIPT_URL) {
+                try {
+                    await fetch(REVIEWS_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(newItem)
+                    });
+                } catch (_) {}
+            }
 
             const stars = '★'.repeat(rating);
             const msg = `ഹലോ Chill Point,%0A*പുതിയ കസ്റ്റമർ അഭിപ്രായം*%0A-----------------%0A*പേര്:* ${encodeURIComponent(name)}%0A*സ്ഥലം:* ${encodeURIComponent(place || 'നൽകിയിട്ടില്ല')}%0A*റേറ്റിംഗ്:* ${encodeURIComponent(stars)} (${rating}/5)%0A*അഭിപ്രായം:* ${encodeURIComponent(comment)}`;
