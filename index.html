@@ -322,6 +322,46 @@
             color: var(--text-muted);
         }
 
+        /* Customer Reviews Section */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .review-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 22px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.04);
+        }
+
+        .review-stars {
+            color: #eab308;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .review-comment {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .review-author {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .review-place {
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
         .features-box {
             background: var(--bg-light);
             border-radius: 20px;
@@ -393,6 +433,14 @@
             background: #15803d;
         }
 
+        .submit-btn-blue {
+            background: var(--primary);
+        }
+
+        .submit-btn-blue:hover {
+            background: var(--primary-dark);
+        }
+
         footer {
             background: var(--secondary);
             color: #cbd5e1;
@@ -448,6 +496,7 @@
             <div class="nav-links">
                 <a href="#services" class="nav-link">സേവനങ്ങൾ</a>
                 <a href="#works" class="nav-link">ഞങ്ങളുടെ വർക്കുകൾ</a>
+                <a href="#reviews" class="nav-link">അഭിപ്രായങ്ങൾ</a>
                 <a href="#book" class="nav-link">ബുക്കിംഗ്</a>
                 <a href="https://wa.me/919562429031?text=ഹലോ%20Chill%20Point,%20എനിക്ക്%20ഒരു%20സർവീസ്%20ബുക്ക്%20ചെയ്യാനുണ്ട്." target="_blank" class="nav-btn">
                     💬 WhatsApp
@@ -532,6 +581,44 @@
                 <p>ഞങ്ങൾ പൂർത്തിയാക്കിയ എസി, ഫ്രിഡ്ജ്, വാഷിംഗ് മെഷീൻ സർവീസുകളുടെ കാഴ്ചകൾ</p>
             </div>
             <div class="gallery-grid" id="worksGrid"></div>
+        </div>
+    </section>
+
+    <section class="section" id="reviews">
+        <div class="container">
+            <div class="section-title">
+                <h3>കസ്റ്റമർ അഭിപ്രായങ്ങൾ (Customer Reviews)</h3>
+                <p>ഞങ്ങളുടെ സർവീസ് ഉപയോഗിച്ച കസ്റ്റമർമാരുടെ അനുഭവങ്ങളും അഭിപ്രായങ്ങളും</p>
+            </div>
+
+            <div class="reviews-grid" id="reviewsGrid"></div>
+
+            <div class="booking-card">
+                <h4 style="margin-bottom: 14px; color: var(--secondary); font-size: 1.15rem;">നിങ്ങളുടെ അഭിപ്രായം രേഖപ്പെടുത്തുക</h4>
+                <form onsubmit="submitReview(event)">
+                    <div class="form-group">
+                        <label>പേര് (Your Name)</label>
+                        <input type="text" id="revName" placeholder="നിങ്ങളുടെ പേര് നൽകുക" required>
+                    </div>
+                    <div class="form-group">
+                        <label>സ്ഥലം (Place)</label>
+                        <input type="text" id="revPlace" placeholder="സ്ഥലം നൽകുക (ഓപ്ഷണൽ)">
+                    </div>
+                    <div class="form-group">
+                        <label>റേറ്റിംഗ് (Rating)</label>
+                        <select id="revRating">
+                            <option value="5">★★★★★ (5 / 5 - വളരെ മികച്ചത്)</option>
+                            <option value="4">★★★★☆ (4 / 5 - നല്ലത്)</option>
+                            <option value="3">★★★☆☆ (3 / 5 - തൃപ്തികരം)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>അഭിപ്രായം (Your Feedback)</label>
+                        <textarea id="revComment" rows="3" placeholder="സർവീസിനെക്കുറിച്ചുള്ള നിങ്ങളുടെ അഭിപ്രായം എഴുതുക..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn submit-btn-blue">⭐ അഭിപ്രായം ചേർക്കുക & WhatsApp-ൽ അയക്കുക</button>
+                </form>
+            </div>
         </div>
     </section>
 
@@ -628,6 +715,92 @@
                 }).join('');
             })
             .catch(() => {});
+
+        const STORAGE_KEY = 'chillpoint_reviews_v1';
+        let baseReviews = [
+            {
+                name: "അനസ്",
+                place: "കൊണ്ടോട്ടി",
+                rating: 5,
+                comment: "AC വാട്ടർ ജെറ്റ് സർവീസ് വളരെ കൃത്യമായി ചെയ്തു തന്നു. തണുപ്പ് നന്നായി കൂടി."
+            },
+            {
+                name: "ശ്രീജിത്ത്",
+                place: "കരിപ്പൂർ",
+                rating: 5,
+                comment: "ഫ്രിഡ്ജിന്റെ തകരാർ വേഗത്തിൽ കണ്ടെത്തി ശരിയാക്കി. മിതമായ നിരക്കായിരുന്നു."
+            }
+        ];
+
+        function loadReviews() {
+            let localReviews = [];
+            try {
+                localReviews = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            } catch (_) {}
+
+            fetch('reviews/reviews.json')
+                .then(res => res.ok ? res.json() : null)
+                .then(fileReviews => {
+                    const combined = Array.isArray(fileReviews) && fileReviews.length
+                        ? [...localReviews, ...fileReviews]
+                        : [...localReviews, ...baseReviews];
+                    renderReviews(combined);
+                })
+                .catch(() => {
+                    renderReviews([...localReviews, ...baseReviews]);
+                });
+        }
+
+        function renderReviews(list) {
+            const grid = document.getElementById('reviewsGrid');
+            if (!grid) return;
+            grid.innerHTML = list.map(r => {
+                const count = Math.max(1, Math.min(5, Number(r.rating) || 5));
+                const stars = '★'.repeat(count) + '☆'.repeat(5 - count);
+                const placeText = r.place ? `<span class="review-place"> • ${escapeHtml(r.place)}</span>` : '';
+                return `
+                    <div class="review-card">
+                        <div class="review-stars">${stars}</div>
+                        <p class="review-comment">"${escapeHtml(r.comment)}"</p>
+                        <div class="review-author">${escapeHtml(r.name)}${placeText}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function submitReview(e) {
+            e.preventDefault();
+            const name = document.getElementById('revName').value.trim();
+            const place = document.getElementById('revPlace').value.trim();
+            const rating = Number(document.getElementById('revRating').value) || 5;
+            const comment = document.getElementById('revComment').value.trim();
+            if (!name || !comment) return;
+
+            const newItem = { name, place, rating, comment };
+            let localReviews = [];
+            try {
+                localReviews = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            } catch (_) {}
+            localReviews.unshift(newItem);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(localReviews));
+            } catch (_) {}
+
+            loadReviews();
+            e.target.reset();
+
+            const stars = '★'.repeat(rating);
+            const msg = `ഹലോ Chill Point,%0A*പുതിയ കസ്റ്റമർ അഭിപ്രായം*%0A-----------------%0A*പേര്:* ${encodeURIComponent(name)}%0A*സ്ഥലം:* ${encodeURIComponent(place || 'നൽകിയിട്ടില്ല')}%0A*റേറ്റിംഗ്:* ${encodeURIComponent(stars)} (${rating}/5)%0A*അഭിപ്രായം:* ${encodeURIComponent(comment)}`;
+            window.open(`https://wa.me/919562429031?text=${msg}`, '_blank');
+        }
+
+        loadReviews();
 
         function sendToWhatsApp(e) {
             e.preventDefault();
