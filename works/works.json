@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Split AC Service & Gas Refilling",
+    "desc": "കൃത്യമായ കൂളിംഗ് ചെക്കപ്പും വാട്ടർ സർവീസും",
+    "file": "works/work1.jpg",
+    "type": "image"
+  },
+  {
+    "title": "Refrigerator Repair Work",
+    "desc": "കംപ്രസ്സർ & കൂളിംഗ് സിസ്റ്റം റിപ്പയറിംഗ്",
+    "file": "works/work2.mp4",
+    "type": "video"
+  }
+]
