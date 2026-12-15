@@ -198,7 +198,7 @@
 
         .section-title {
             text-align: center;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
         }
 
         .section-title h3 {
@@ -322,11 +322,51 @@
             color: var(--text-muted);
         }
 
+        .rating-summary {
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 22px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .rating-score-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rating-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary);
+            line-height: 1;
+        }
+
+        .rating-stars-big {
+            color: #eab308;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .rating-count-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
         .reviews-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 20px;
-            margin-bottom: 35px;
+            margin-bottom: 20px;
         }
 
         .review-card {
@@ -359,6 +399,28 @@
         .review-place {
             font-weight: 400;
             color: var(--text-muted);
+        }
+
+        .see-more-wrap {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .see-more-btn {
+            background: var(--white);
+            color: var(--primary-dark);
+            border: 1.5px solid var(--primary);
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .see-more-btn:hover {
+            background: var(--primary);
+            color: var(--white);
         }
 
         .features-box {
@@ -590,7 +652,22 @@
                 <p>ഞങ്ങളുടെ സർവീസ് ഉപയോഗിച്ച കസ്റ്റമർമാരുടെ അനുഭവങ്ങളും അഭിപ്രായങ്ങളും</p>
             </div>
 
+            <div class="rating-summary" id="ratingSummary">
+                <div class="rating-score-box">
+                    <div class="rating-number" id="avgRatingValue">-</div>
+                    <div>
+                        <div class="rating-stars-big" id="avgRatingStars">☆☆☆☆☆</div>
+                        <div class="rating-count-text" id="reviewCountText">റേറ്റിംഗുകൾ ലോഡ് ചെയ്യുന്നു...</div>
+                    </div>
+                </div>
+                <div class="rating-count-text">Average Customer Rating (out of 5)</div>
+            </div>
+
             <div class="reviews-grid" id="reviewsGrid"></div>
+
+            <div class="see-more-wrap" id="seeMoreWrap" style="display: none;">
+                <button type="button" class="see-more-btn" id="seeMoreBtn" onclick="toggleShowAllReviews()">See More</button>
+            </div>
 
             <div class="booking-card">
                 <h4 style="margin-bottom: 14px; color: var(--secondary); font-size: 1.15rem;">നിങ്ങളുടെ അഭിപ്രായം രേഖപ്പെടുത്തുക</h4>
@@ -695,6 +772,10 @@
     <script>
         const REVIEWS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0xe_1rvoACQCYFcsg_FloiV7mX1GgpOOYPYvdMDcw4PFXRJKmpdKakBCu0aBnt5s_Fw/exec";
         const STORAGE_KEY = 'chillpoint_reviews_v1';
+        const INITIAL_REVIEWS_COUNT = 2;
+
+        let allReviewsList = [];
+        let showAllReviews = false;
 
         fetch('works/works.json')
             .then(res => res.json())
@@ -734,9 +815,41 @@
             } catch (_) {}
         }
 
+        function updateRatingSummary(list) {
+            const avgEl = document.getElementById('avgRatingValue');
+            const starsEl = document.getElementById('avgRatingStars');
+            const countEl = document.getElementById('reviewCountText');
+            if (!avgEl || !starsEl || !countEl) return;
+
+            if (!list || !list.length) {
+                avgEl.textContent = '0.0';
+                starsEl.textContent = '☆☆☆☆☆';
+                countEl.textContent = 'ഇതുവരെ റിവ്യൂകളൊന്നുമില്ല';
+                return;
+            }
+
+            const total = list.reduce((sum, item) => {
+                const r = Math.max(1, Math.min(5, Number(item.rating) || 5));
+                return sum + r;
+            }, 0);
+
+            const avg = total / list.length;
+            const roundedStars = Math.max(1, Math.min(5, Math.round(avg)));
+
+            avgEl.textContent = `${avg.toFixed(1)} / 5`;
+            starsEl.textContent = '★'.repeat(roundedStars) + '☆'.repeat(5 - roundedStars);
+            countEl.textContent = `${list.length} കസ്റ്റമർ റിവ്യൂകൾ`;
+        }
+
+        function toggleShowAllReviews() {
+            showAllReviews = !showAllReviews;
+            renderReviews(allReviewsList);
+        }
+
         function loadReviews() {
             const localReviews = getLocalReviews();
-            renderReviews(localReviews);
+            allReviewsList = localReviews;
+            renderReviews(allReviewsList);
 
             if (!REVIEWS_SCRIPT_URL) return;
 
@@ -751,21 +864,32 @@
                         );
                         if (!exists) merged.unshift(lr);
                     });
-                    renderReviews(merged);
+                    allReviewsList = merged;
+                    renderReviews(allReviewsList);
                 })
                 .catch(() => {
-                    renderReviews(localReviews);
+                    allReviewsList = localReviews;
+                    renderReviews(allReviewsList);
                 });
         }
 
         function renderReviews(list) {
             const grid = document.getElementById('reviewsGrid');
+            const wrap = document.getElementById('seeMoreWrap');
+            const btn = document.getElementById('seeMoreBtn');
             if (!grid) return;
+
+            updateRatingSummary(list);
+
             if (!list || !list.length) {
                 grid.innerHTML = '<p style="text-align:center;color:var(--text-muted);grid-column:1/-1;">ആദ്യത്തെ അഭിപ്രായം താഴെ രേഖപ്പെടുത്താം.</p>';
+                if (wrap) wrap.style.display = 'none';
                 return;
             }
-            grid.innerHTML = list.map(r => {
+
+            const visibleList = showAllReviews ? list : list.slice(0, INITIAL_REVIEWS_COUNT);
+
+            grid.innerHTML = visibleList.map(r => {
                 const count = Math.max(1, Math.min(5, Number(r.rating) || 5));
                 const stars = '★'.repeat(count) + '☆'.repeat(5 - count);
                 const placeText = r.place ? `<span class="review-place"> • ${escapeHtml(r.place)}</span>` : '';
@@ -777,6 +901,17 @@
                     </div>
                 `;
             }).join('');
+
+            if (wrap && btn) {
+                if (list.length > INITIAL_REVIEWS_COUNT) {
+                    wrap.style.display = 'block';
+                    btn.textContent = showAllReviews
+                        ? 'Show Less'
+                        : `See More (${list.length - INITIAL_REVIEWS_COUNT} കൂടുതൽ)`;
+                } else {
+                    wrap.style.display = 'none';
+                }
+            }
         }
 
         function escapeHtml(str) {
