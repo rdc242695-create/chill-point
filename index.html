@@ -289,6 +289,7 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 22px;
+            margin-bottom: 20px;
         }
 
         .work-item {
@@ -404,6 +405,11 @@
         .see-more-wrap {
             text-align: center;
             margin-bottom: 35px;
+        }
+
+        .see-more-wrap.works-see-more {
+            margin-bottom: 0;
+            margin-top: 8px;
         }
 
         .see-more-btn {
@@ -642,6 +648,9 @@
                 <p>ഞങ്ങൾ പൂർത്തിയാക്കിയ എസി, ഫ്രിഡ്ജ്, വാഷിംഗ് മെഷീൻ സർവീസുകളുടെ കാഴ്ചകൾ</p>
             </div>
             <div class="gallery-grid" id="worksGrid"></div>
+            <div class="see-more-wrap works-see-more" id="worksSeeMoreWrap" style="display: none;">
+                <button type="button" class="see-more-btn" id="worksSeeMoreBtn" onclick="toggleShowAllWorks()">See More</button>
+            </div>
         </div>
     </section>
 
@@ -773,29 +782,65 @@
         const REVIEWS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0xe_1rvoACQCYFcsg_FloiV7mX1GgpOOYPYvdMDcw4PFXRJKmpdKakBCu0aBnt5s_Fw/exec";
         const STORAGE_KEY = 'chillpoint_reviews_v1';
         const INITIAL_REVIEWS_COUNT = 2;
+        const INITIAL_WORKS_COUNT = 2;
 
         let allReviewsList = [];
         let showAllReviews = false;
 
+        let allWorksList = [];
+        let showAllWorks = false;
+
+        function toggleShowAllWorks() {
+            showAllWorks = !showAllWorks;
+            renderWorks(allWorksList);
+        }
+
+        function renderWorks(items) {
+            const grid = document.getElementById('worksGrid');
+            const wrap = document.getElementById('worksSeeMoreWrap');
+            const btn = document.getElementById('worksSeeMoreBtn');
+            if (!grid) return;
+
+            if (!items || !items.length) {
+                grid.innerHTML = '';
+                if (wrap) wrap.style.display = 'none';
+                return;
+            }
+
+            const visibleWorks = showAllWorks ? items : items.slice(0, INITIAL_WORKS_COUNT);
+
+            grid.innerHTML = visibleWorks.map(item => {
+                const media = item.type === 'video'
+                    ? `<video src="${item.file}" controls preload="metadata" class="work-media"></video>`
+                    : `<img src="${item.file}" alt="${escapeHtml(item.title)}" class="work-media">`;
+                return `
+                    <div class="work-item">
+                        ${media}
+                        <div class="work-info">
+                            <h5>${escapeHtml(item.title)}</h5>
+                            <p>${escapeHtml(item.desc || '')}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (wrap && btn) {
+                if (items.length > INITIAL_WORKS_COUNT) {
+                    wrap.style.display = 'block';
+                    btn.textContent = showAllWorks
+                        ? 'Show Less'
+                        : `See More (${items.length - INITIAL_WORKS_COUNT} കൂടുതൽ)`;
+                } else {
+                    wrap.style.display = 'none';
+                }
+            }
+        }
+
         fetch('works/works.json')
             .then(res => res.json())
             .then(items => {
-                const grid = document.getElementById('worksGrid');
-                if (!items || !items.length) return;
-                grid.innerHTML = items.map(item => {
-                    const media = item.type === 'video'
-                        ? `<video src="${item.file}" controls preload="metadata" class="work-media"></video>`
-                        : `<img src="${item.file}" alt="${item.title}" class="work-media">`;
-                    return `
-                        <div class="work-item">
-                            ${media}
-                            <div class="work-info">
-                                <h5>${item.title}</h5>
-                                <p>${item.desc || ''}</p>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                allWorksList = Array.isArray(items) ? items : [];
+                renderWorks(allWorksList);
             })
             .catch(() => {});
 
