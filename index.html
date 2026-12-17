@@ -122,73 +122,98 @@
         }
 
         .hero {
-            background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+            position: relative;
+            background:
+                linear-gradient(180deg, rgba(10, 25, 47, 0.72) 0%, rgba(10, 25, 47, 0.55) 45%, rgba(10, 25, 47, 0.88) 100%),
+                url('hero-workshop.PNG') center/cover no-repeat,
+                linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
             color: var(--white);
-            padding: 60px 0 75px;
+            padding: 45px 0 65px;
             text-align: center;
+            overflow: hidden;
         }
 
         .hero-emblem-wrap {
-            margin: 0 auto 18px;
+            margin: 0 auto 16px;
             display: flex;
             justify-content: center;
         }
 
         .hero-emblem {
-            width: 130px;
-            height: 130px;
+            width: 126px;
+            height: 126px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
             background: var(--white);
         }
 
         .badge {
             display: inline-block;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 6px 16px;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(6px);
+            padding: 7px 18px;
             border-radius: 50px;
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             margin-bottom: 18px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        .hero-showcase-space {
+            min-height: 210px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin-bottom: 10px;
         }
 
         .hero h2 {
             font-size: 2.2rem;
             margin-bottom: 12px;
-            line-height: 1.3;
+            line-height: 1.25;
+            text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65);
+        }
+
+        .hero h2 .highlight-sub {
+            color: #38bdf8;
+            display: block;
         }
 
         .hero p {
-            font-size: 1.05rem;
-            color: #e0f2fe;
+            font-size: 1.02rem;
+            color: #f1f5f9;
             max-width: 650px;
-            margin: 0 auto 30px;
+            margin: 0 auto 28px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
         }
 
         .cta-group {
             display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            max-width: 420px;
+            margin: 0 auto;
         }
 
         .btn {
+            width: 100%;
             padding: 14px 28px;
-            border-radius: 10px;
+            border-radius: 12px;
             text-decoration: none;
             font-weight: 700;
-            font-size: 1rem;
+            font-size: 1.02rem;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
         }
 
         .btn-whatsapp {
@@ -546,11 +571,10 @@
 
         @media (max-width: 600px) {
             .hero h2 {
-                font-size: 1.75rem;
+                font-size: 1.85rem;
             }
-            .btn {
-                width: 100%;
-                justify-content: center;
+            .hero-showcase-space {
+                min-height: 185px;
             }
             .nav-link {
                 display: none;
@@ -587,7 +611,11 @@
                 <img src="IMG_1442.jpeg" alt="Chill Point Emblem" class="hero-emblem">
             </div>
             <div class="badge">🏠 ഹോം സർവീസ് അവൈലബിൾ • Home Service Available</div>
-            <h2>AC, Fridge & Washing Machine<br>Repair & Maintenance</h2>
+            <div class="hero-showcase-space" aria-hidden="true"></div>
+            <h2>
+                AC, Fridge & Washing Machine
+                <span class="highlight-sub">Repair & Maintenance</span>
+            </h2>
             <p>എസി, ഫ്രിഡ്ജ്, വാഷിംഗ് മെഷീൻ എന്നിവയുടെ എല്ലാവിധ റിപ്പയറിംഗും സർവീസിംഗും വിശ്വസ്തതയോടെയും മിതമായ നിരക്കിലും നിങ്ങളുടെ വീട്ടിലെത്തി ചെയ്തു തരുന്നു.</p>
             <div class="cta-group">
                 <a href="https://wa.me/919562429031?text=ഹലോ%20Chill%20Point,%20സർവീസ്%20ആവശ്യമുണ്ട്." target="_blank" class="btn btn-whatsapp">
