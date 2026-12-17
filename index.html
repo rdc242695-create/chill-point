@@ -251,18 +251,51 @@
             gap: 25px;
         }
 
-        .card {
-            background: var(--white);
+        .services-grid .card {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
             border-radius: 16px;
             padding: 30px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-            border: 1px solid #e2e8f0;
-            transition: transform 0.2s;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #cbd5e1;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .card:hover {
+        .services-grid .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.94) 100%);
+            z-index: -1;
+            transition: background 0.2s;
+        }
+
+        .services-grid .card:hover {
             transform: translateY(-4px);
             border-color: var(--primary);
+        }
+
+        .services-grid .card:hover::before {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.87) 0%, rgba(240, 249, 255, 0.91) 100%);
+        }
+
+        .services-grid .card:nth-child(1) {
+            background-image: url('AC.PNG');
+        }
+
+        .services-grid .card:nth-child(2) {
+            background-image: url('Fridge.PNG');
+        }
+
+        .services-grid .card:nth-child(3) {
+            background-image: url('Washing%20machine.PNG');
         }
 
         .card-icon {
