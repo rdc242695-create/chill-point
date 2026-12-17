@@ -272,7 +272,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.94) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(248, 250, 252, 0.72) 100%);
             z-index: -1;
             transition: background 0.2s;
         }
@@ -283,7 +283,7 @@
         }
 
         .services-grid .card:hover::before {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.87) 0%, rgba(240, 249, 255, 0.91) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(240, 249, 255, 0.62) 100%);
         }
 
         .services-grid .card:nth-child(1) {
@@ -302,7 +302,7 @@
             font-size: 2.5rem;
             margin-bottom: 15px;
             display: inline-block;
-            background: var(--bg-light);
+            background: rgba(240, 249, 255, 0.9);
             padding: 12px 16px;
             border-radius: 12px;
         }
@@ -314,8 +314,8 @@
         }
 
         .card .ml-sub {
-            color: var(--primary);
-            font-weight: 600;
+            color: var(--primary-dark);
+            font-weight: 700;
             font-size: 0.95rem;
             margin-bottom: 12px;
             display: block;
@@ -323,7 +323,8 @@
 
         .card ul {
             list-style: none;
-            color: var(--text-muted);
+            color: var(--secondary);
+            font-weight: 600;
             font-size: 0.95rem;
             margin-bottom: 20px;
         }
@@ -340,10 +341,13 @@
 
         .card-link {
             display: inline-block;
-            color: var(--primary);
+            color: var(--primary-dark);
             font-weight: 700;
             text-decoration: none;
             font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.78);
+            padding: 4px 10px;
+            border-radius: 6px;
         }
 
         .gallery-section {
