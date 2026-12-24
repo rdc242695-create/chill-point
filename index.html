@@ -269,6 +269,10 @@
             background: linear-gradient(180deg, rgba(15, 23, 42, 0.80) 0%, rgba(15, 23, 42, 0.88) 100%);
         }
 
+        #qa {
+            background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+        }
+
         #book {
             background-image: url('bg-book.PNG'), linear-gradient(135deg, #0369a1 0%, #0f172a 100%);
         }
@@ -347,11 +351,13 @@
         }
 
         .card-icon {
-            font-size: 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary-dark);
             margin-bottom: 15px;
             display: inline-block;
             background: rgba(240, 249, 255, 0.92);
-            padding: 12px 16px;
+            padding: 10px 14px;
             border-radius: 12px;
         }
 
@@ -579,6 +585,54 @@
             border: 1px solid #e2e8f0;
         }
 
+        .faq-list {
+            max-width: 780px;
+            margin: 0 auto 28px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .faq-item {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+        }
+
+        .faq-item summary {
+            padding: 16px 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .faq-item summary::after {
+            content: "+";
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            font-weight: 800;
+        }
+
+        .faq-item[open] summary::after {
+            content: "−";
+        }
+
+        .faq-answer {
+            padding: 12px 20px 16px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            border-top: 1px solid #f1f5f9;
+        }
+
         .form-group {
             margin-bottom: 16px;
         }
@@ -695,6 +749,7 @@
                 <a href="#services" class="nav-link">Services</a>
                 <a href="#works" class="nav-link">Our Works</a>
                 <a href="#reviews" class="nav-link">Reviews</a>
+                <a href="#qa" class="nav-link">Q&A</a>
                 <a href="#book" class="nav-link">Booking</a>
                 <a href="https://wa.me/919562429031?text=Hello%20Chill%20Point,%20I%20would%20like%20to%20book%20a%20service." target="_blank" class="nav-btn">
                     WhatsApp
@@ -862,6 +917,69 @@
             </div>
         </div>
     </div>
+
+    <section class="section" id="qa">
+        <div class="container">
+            <div class="section-title">
+                <h3>Questions & Answers (Q&A)</h3>
+                <p>Common questions about AC, fridge, and washing machine repairs</p>
+            </div>
+
+            <div class="faq-list">
+                <details class="faq-item" open>
+                    <summary>Do you offer doorstep service around Peruvallur, Kondotty, and Karippur?</summary>
+                    <div class="faq-answer">
+                        Yes. Home service is available for split/window ACs, refrigerators, and washing machines. Call or WhatsApp <strong>9562429031</strong> to confirm slot availability.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>How is inspection and repair pricing handled?</summary>
+                    <div class="faq-answer">
+                        We diagnose the fault first and share a clear estimate before replacing compressors, PCBs, motors, relays, or refilling refrigerant gas.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Which brands and appliance types do you service?</summary>
+                    <div class="faq-answer">
+                        We service major inverter and non-inverter ACs, single/double-door and side-by-side fridges, and front-load, top-load, and semi-automatic washing machines.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Can I share a photo or video of the issue before booking?</summary>
+                    <div class="faq-answer">
+                        Yes. Use the form below to send your question, or message the error code/video directly on WhatsApp for faster troubleshooting.
+                    </div>
+                </details>
+            </div>
+
+            <div class="booking-card">
+                <h4 style="margin-bottom: 14px; color: var(--secondary); font-size: 1.15rem;">Ask a Question</h4>
+                <form onsubmit="submitQuestion(event)">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="qaName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Appliance</label>
+                        <select id="qaAppliance">
+                            <option value="Air Conditioner (AC)">Air Conditioner (AC)</option>
+                            <option value="Refrigerator / Fridge">Refrigerator / Fridge</option>
+                            <option value="Washing Machine">Washing Machine</option>
+                            <option value="General / Pricing">General / Pricing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Question</label>
+                        <textarea id="qaQuestion" rows="3" placeholder="Ask about gas charging, PCB repair, service charges, etc..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn submit-btn-blue">Send Question via WhatsApp</button>
+                </form>
+            </div>
+        </div>
+    </section>
 
     <section class="section" id="book">
         <div class="container">
@@ -1166,9 +1284,32 @@
             const appliance = document.getElementById('appliance').value;
             const issue = document.getElementById('issue').value;
 
-            const message = `Hello Chill Point,%0A*New Service Booking*%0A-----------------%0A*Name:* ${name}%0A*Phone:* ${phone}%0A*Location:* ${place}%0A*Appliance:* ${appliance}%0A*Issue:* ${issue || 'Needs inspection'}`;
+            const message = `Hello Chill Point,%0A*New Service Booking*%0A-----------------%0A*Name:* ${encodeURIComponent(name)}%0A*Phone:* ${encodeURIComponent(phone)}%0A*Location:* ${encodeURIComponent(place)}%0A*Appliance:* ${encodeURIComponent(appliance)}%0A*Issue:* ${encodeURIComponent(issue || 'Needs inspection')}`;
 
             window.open(`https://wa.me/919562429031?text=${message}`, '_blank');
+        }
+
+        async function submitQuestion(e) {
+            e.preventDefault();
+            const name = document.getElementById('qaName').value.trim();
+            const appliance = document.getElementById('qaAppliance').value;
+            const question = document.getElementById('qaQuestion').value.trim();
+            if (!name || !question) return;
+
+            if (REVIEWS_SCRIPT_URL) {
+                try {
+                    await fetch(REVIEWS_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ type: 'qa', name, appliance, question })
+                    });
+                } catch (_) {}
+            }
+
+            const msg = `Hello Chill Point,%0A*New Q%26A Question*%0A-----------------%0A*Name:* ${encodeURIComponent(name)}%0A*Appliance:* ${encodeURIComponent(appliance)}%0A*Question:* ${encodeURIComponent(question)}`;
+            window.open(`https://wa.me/919562429031?text=${msg}`, '_blank');
+            e.target.reset();
         }
     </script>
 
