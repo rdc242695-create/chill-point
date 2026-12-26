@@ -119,10 +119,13 @@
         .cta-group { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 420px; margin: 0 auto; }
         .btn {
             width: 100%; padding: 14px 28px; border-radius: 12px; text-decoration: none;
-            font-weight: 700; font-size: 1.02rem; display: inline-flex; justify-content: center;
+            font-weight: 700; font-size: 1.02rem; display: inline-flex; justify-content: center; align-items: center;
+            border: none; cursor: pointer; font-family: inherit;
         }
         .btn-whatsapp { background: var(--accent); color: var(--white); }
         .btn-call { background: var(--white); color: var(--secondary); }
+        .btn-install { background: #0284c7; color: var(--white); border: 1px solid rgba(255, 255, 255, 0.35); }
+        .btn-install:hover { background: #0369a1; }
 
         .section {
             position: relative; padding: 70px 0; background-size: cover;
@@ -324,6 +327,7 @@
             <div class="cta-group">
                 <a href="https://wa.me/919562429031?text=Hello%20Chill%20Point,%20I%20need%20a%20service." target="_blank" class="btn btn-whatsapp">Book on WhatsApp</a>
                 <a href="tel:+919562429031" class="btn btn-call">Call: 9562429031</a>
+                <button type="button" id="installAppBtn" class="btn btn-install" style="display:none;">Install App</button>
             </div>
         </div>
     </section>
@@ -573,6 +577,43 @@
         let globalQaLang = 'en';
         const perItemLang = {};
         let mlCache = loadMlCache();
+
+        let deferredInstallPrompt = null;
+        const installBtn = document.getElementById('installAppBtn');
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const isIosSafari = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+
+        if (!isStandalone && isIosSafari && installBtn) {
+            installBtn.style.display = 'inline-flex';
+            installBtn.textContent = 'Add to Home Screen (iPhone)';
+            installBtn.addEventListener('click', () => {
+                alert('iPhone-ൽ ഇൻസ്റ്റാൾ ചെയ്യാൻ താഴത്തെ Share (↑) ബട്ടൺ അമർത്തി "Add to Home Screen" തിരഞ്ഞെടുക്കുക.');
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            if (installBtn && !isStandalone) {
+                installBtn.style.display = 'inline-flex';
+                installBtn.textContent = 'Install App';
+            }
+        });
+
+        if (installBtn) {
+            installBtn.addEventListener('click', async () => {
+                if (!deferredInstallPrompt) return;
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                installBtn.style.display = 'none';
+            });
+        }
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            if (installBtn) installBtn.style.display = 'none';
+        });
 
         function loadMlCache() {
             try { return JSON.parse(localStorage.getItem(ML_CACHE_KEY) || '{}'); } catch (_) { return {}; }
