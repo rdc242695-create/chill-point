@@ -19,7 +19,7 @@
     <title>Chill Point - AC, Fridge & Washing Machine Service</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #0284c7;
@@ -34,7 +34,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif;
             color: var(--text-main);
             background-color: #0f172a;
             line-height: 1.6;
@@ -214,15 +214,20 @@
             background: rgba(255, 255, 255, 0.96); border-radius: 14px; padding: 14px 16px;
             border: 1px solid #e2e8f0;
         }
-        .qa-search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .qa-search-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
         .qa-search-input {
-            flex: 1; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+            flex: 1; min-width: 220px; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
             font-family: inherit; font-size: 0.98rem; color: var(--secondary);
         }
         .qa-clear-btn {
             padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
             background: #f1f5f9; color: var(--secondary); font-weight: 700; cursor: pointer;
         }
+        .qa-lang-toggle {
+            padding: 10px 14px; border: 1.5px solid var(--primary); border-radius: 10px;
+            background: #f0f9ff; color: var(--primary-dark); font-weight: 800; cursor: pointer;
+        }
+        .qa-lang-toggle.active { background: var(--primary); color: var(--white); }
         .qa-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .qa-pill {
             border: 1px solid #bae6fd; background: #f0f9ff; color: var(--primary-dark);
@@ -234,7 +239,17 @@
         .faq-list { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
         .faq-item {
             background: rgba(255, 255, 255, 0.96); border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden;
+            padding: 16px 20px;
         }
+        .faq-header {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 6px; flex-wrap: wrap;
+        }
+        .faq-lang-btn {
+            border: 1px solid #cbd5e1; background: #f8fafc; color: var(--secondary);
+            padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+        }
+        .faq-lang-btn.ml-active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
         .faq-item mark { background: #fef08a; color: var(--secondary); padding: 0 2px; border-radius: 2px; }
 
         .booking-card {
@@ -428,7 +443,7 @@
         <div class="container">
             <div class="section-title">
                 <h3>Questions &amp; Answers (Q&amp;A)</h3>
-                <p>Search keywords, pick a quick category, or ask a question directly on the site</p>
+                <p>Search keywords, pick a quick category, or translate Q&amp;A to Malayalam</p>
             </div>
 
             <div class="booking-card" style="margin-bottom: 24px;">
@@ -466,6 +481,7 @@
                         autocomplete="off"
                     >
                     <button type="button" class="qa-clear-btn" onclick="clearQaFilters()">Clear</button>
+                    <button type="button" class="qa-lang-toggle" id="qaGlobalLangBtn" onclick="toggleAllQaMalayalam()">മലയാളം (All)</button>
                 </div>
                 <div class="qa-filter-row" id="qaFilterPills">
                     <button type="button" class="qa-pill active" data-filter="all" onclick="setQaFilter('all', this)">All</button>
@@ -532,6 +548,7 @@
         const REVIEWS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0xe_1rvoACQCYFcsg_FloiV7mX1GgpOOYPYvdMDcw4PFXRJKmpdKakBCu0aBnt5s_Fw/exec";
         const STORAGE_KEY = 'chillpoint_reviews_v1';
         const QA_STORAGE_KEY = 'chillpoint_qa_v1';
+        const ML_CACHE_KEY = 'chillpoint_qa_ml_cache_v1';
         const INITIAL_REVIEWS_COUNT = 2;
         const INITIAL_WORKS_COUNT = 2;
         const INITIAL_QA_COUNT = 4;
@@ -542,6 +559,16 @@
         let qaFilter = 'all';
         let qaQuery = '';
         let showAllQA = false;
+        let globalQaLang = 'en'; // 'en' | 'ml'
+        const perItemLang = {}; // key -> 'en' | 'ml'
+        let mlCache = loadMlCache();
+
+        function loadMlCache() {
+            try { return JSON.parse(localStorage.getItem(ML_CACHE_KEY) || '{}'); } catch (_) { return {}; }
+        }
+        function saveMlCache() {
+            try { localStorage.setItem(ML_CACHE_KEY, JSON.stringify(mlCache)); } catch (_) {}
+        }
 
         function toggleShowAllWorks() { showAllWorks = !showAllWorks; renderWorks(allWorksList); }
 
@@ -649,6 +676,72 @@
             return safe.replace(regex, '<mark>$1</mark>');
         }
 
+        async function translateToMalayalam(text) {
+            const clean = String(text || '').trim();
+            if (!clean) return '';
+            if (mlCache[clean]) return mlCache[clean];
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ml&dt=t&q=${encodeURIComponent(clean)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const translated = Array.isArray(data && data[0])
+                    ? data[0].map(part => part[0]).join('')
+                    : clean;
+                mlCache[clean] = translated;
+                saveMlCache();
+                return translated;
+            } catch (_) {
+                return clean;
+            }
+        }
+
+        function getQaKey(item, idx) {
+            return String(item.id || `${idx}_${item.question || ''}`);
+        }
+
+        function getEffectiveLang(key) {
+            return perItemLang[key] || globalQaLang;
+        }
+
+        async function toggleSingleQaLang(key) {
+            const current = getEffectiveLang(key);
+            const next = current === 'ml' ? 'en' : 'ml';
+            perItemLang[key] = next;
+            if (next === 'ml') {
+                const item = qaList.find((x, i) => getQaKey(x, i) === key);
+                if (item) {
+                    await Promise.all([
+                        translateToMalayalam(item.appliance),
+                        translateToMalayalam(item.question),
+                        item.answer ? translateToMalayalam(item.answer) : Promise.resolve('')
+                    ]);
+                }
+            }
+            renderQA();
+        }
+
+        async function toggleAllQaMalayalam() {
+            const btn = document.getElementById('qaGlobalLangBtn');
+            globalQaLang = globalQaLang === 'ml' ? 'en' : 'ml';
+            Object.keys(perItemLang).forEach(k => delete perItemLang[k]);
+            if (btn) {
+                btn.classList.toggle('active', globalQaLang === 'ml');
+                btn.textContent = globalQaLang === 'ml' ? 'English (All)' : 'മലയാളം (All)';
+            }
+            if (globalQaLang === 'ml') {
+                const filtered = getFilteredQA();
+                const visible = showAllQA ? filtered : filtered.slice(0, INITIAL_QA_COUNT);
+                if (btn) btn.textContent = 'Translating...';
+                await Promise.all(visible.flatMap(item => [
+                    translateToMalayalam(item.appliance),
+                    translateToMalayalam(item.question),
+                    item.answer ? translateToMalayalam(item.answer) : Promise.resolve('')
+                ]));
+                if (btn) btn.textContent = 'English (All)';
+            }
+            renderQA();
+        }
+
         async function submitReview(e) {
             e.preventDefault();
             const name = document.getElementById('revName').value.trim();
@@ -692,7 +785,9 @@
             return qaList.filter(item => {
                 if (!matchesQaFilter(item, qaFilter)) return false;
                 if (!terms.length) return true;
-                const haystack = `${item.appliance || ''} ${item.name || ''} ${item.question || ''} ${item.answer || ''}`.toLowerCase();
+                const mlQ = mlCache[item.question] || '';
+                const mlA = mlCache[item.answer] || '';
+                const haystack = `${item.appliance || ''} ${item.name || ''} ${item.question || ''} ${item.answer || ''} ${mlQ} ${mlA}`.toLowerCase();
                 return terms.every(t => haystack.includes(t));
             });
         }
@@ -727,6 +822,14 @@
         function toggleShowAllQA() {
             showAllQA = !showAllQA;
             renderQA();
+            if (globalQaLang === 'ml') {
+                const filtered = getFilteredQA();
+                Promise.all(filtered.flatMap(item => [
+                    translateToMalayalam(item.appliance),
+                    translateToMalayalam(item.question),
+                    item.answer ? translateToMalayalam(item.answer) : Promise.resolve('')
+                ])).then(() => renderQA());
+            }
         }
 
         function loadQA() {
@@ -768,22 +871,38 @@
                 return;
             }
 
-            el.innerHTML = visible.map(item => `
-                <div class="faq-item" style="padding:16px 20px;">
-                    <div style="font-size:0.82rem;color:var(--primary-dark);font-weight:700;margin-bottom:4px;">
-                        ${highlightText(item.appliance, qaQuery)} • Asked by ${highlightText(item.name, qaQuery)}
+            el.innerHTML = visible.map((item, idx) => {
+                const key = getQaKey(item, idx);
+                const lang = getEffectiveLang(key);
+                const isMl = lang === 'ml';
+                const appText = isMl ? (mlCache[item.appliance] || item.appliance) : item.appliance;
+                const qText = isMl ? (mlCache[item.question] || item.question) : item.question;
+                const aText = item.answer ? (isMl ? (mlCache[item.answer] || item.answer) : item.answer) : '';
+                const replyLabel = isMl ? 'ചിൽ പോയിന്റ് മറുപടി:' : 'Chill Point Reply:';
+                const pendingLabel = isMl ? 'ചിൽ പോയിന്റിന്റെ മറുപടി കാത്തിരിക്കുന്നു.' : 'Awaiting reply from Chill Point.';
+
+                return `
+                    <div class="faq-item">
+                        <div class="faq-header">
+                            <div style="font-size:0.82rem;color:var(--primary-dark);font-weight:700;">
+                                ${highlightText(appText, qaQuery)} • Asked by ${highlightText(item.name, qaQuery)}
+                            </div>
+                            <button type="button" class="faq-lang-btn ${isMl ? 'ml-active' : ''}" onclick="toggleSingleQaLang('${escapeHtml(key)}')">
+                                ${isMl ? 'English' : 'മലയാളം'}
+                            </button>
+                        </div>
+                        <div style="font-weight:700;color:var(--secondary);margin-bottom:10px;">
+                            Q: ${highlightText(qText, qaQuery)}
+                        </div>
+                        ${item.answer
+                            ? `<div style="background:#f0f9ff;border-left:3px solid var(--primary);padding:10px 12px;border-radius:6px;color:var(--text-main);font-size:0.95rem;">
+                                   <strong>${replyLabel}</strong> ${highlightText(aText, qaQuery)}
+                               </div>`
+                            : `<div style="font-size:0.85rem;color:var(--text-muted);">${pendingLabel}</div>`
+                        }
                     </div>
-                    <div style="font-weight:700;color:var(--secondary);margin-bottom:10px;">
-                        Q: ${highlightText(item.question, qaQuery)}
-                    </div>
-                    ${item.answer
-                        ? `<div style="background:#f0f9ff;border-left:3px solid var(--primary);padding:10px 12px;border-radius:6px;color:var(--text-main);font-size:0.95rem;">
-                               <strong>Chill Point Reply:</strong> ${highlightText(item.answer, qaQuery)}
-                           </div>`
-                        : `<div style="font-size:0.85rem;color:var(--text-muted);">Awaiting reply from Chill Point.</div>`
-                    }
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
             if (wrap && btn) {
                 if (!isSearching && filtered.length > INITIAL_QA_COUNT) {
