@@ -17,6 +17,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chill Point - AC, Fridge & Washing Machine Service</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0284c7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chill Point">
+    <link rel="apple-touch-icon" href="/IMG_1442.jpeg">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -504,7 +514,7 @@
         <div class="container">
             <div class="section-title">
                 <h3>Quick Service Booking</h3>
-                <p>Fill out the details below to send your request directly on WhatsApp</p>
+                <p>Fill out the details below to save your booking and send it directly on WhatsApp</p>
             </div>
             <div class="booking-card">
                 <form onsubmit="sendToWhatsApp(event)">
@@ -520,7 +530,7 @@
                         </select>
                     </div>
                     <div class="form-group"><label>Issue Details</label><textarea id="issue" rows="3" placeholder="e.g., low cooling, water not draining, error code..."></textarea></div>
-                    <button type="submit" class="submit-btn">Send via WhatsApp</button>
+                    <button type="submit" class="submit-btn">Book &amp; Send via WhatsApp</button>
                 </form>
             </div>
         </div>
@@ -548,6 +558,7 @@
         const REVIEWS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0xe_1rvoACQCYFcsg_FloiV7mX1GgpOOYPYvdMDcw4PFXRJKmpdKakBCu0aBnt5s_Fw/exec";
         const STORAGE_KEY = 'chillpoint_reviews_v1';
         const QA_STORAGE_KEY = 'chillpoint_qa_v1';
+        const BOOKINGS_STORAGE_KEY = 'chillpoint_bookings_v1';
         const ML_CACHE_KEY = 'chillpoint_qa_ml_cache_v1';
         const INITIAL_REVIEWS_COUNT = 2;
         const INITIAL_WORKS_COUNT = 2;
@@ -559,8 +570,8 @@
         let qaFilter = 'all';
         let qaQuery = '';
         let showAllQA = false;
-        let globalQaLang = 'en'; // 'en' | 'ml'
-        const perItemLang = {}; // key -> 'en' | 'ml'
+        let globalQaLang = 'en';
+        const perItemLang = {};
         let mlCache = loadMlCache();
 
         function loadMlCache() {
@@ -942,10 +953,70 @@
 
         loadQA();
 
-        function sendToWhatsApp(e) {
+        function saveLocalBooking(item) {
+            try {
+                const list = JSON.parse(localStorage.getItem(BOOKINGS_STORAGE_KEY) || '[]');
+                list.unshift(item);
+                localStorage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify(list));
+            } catch (_) {}
+        }
+
+        async function sendToWhatsApp(e) {
             e.preventDefault();
-            const msg = `Hello Chill Point,%0A*New Service Booking*%0A-----------------%0A*Name:* ${encodeURIComponent(custName.value)}%0A*Phone:* ${encodeURIComponent(custPhone.value)}%0A*Location:* ${encodeURIComponent(custPlace.value)}%0A*Appliance:* ${encodeURIComponent(appliance.value)}%0A*Issue:* ${encodeURIComponent(issue.value || 'Needs inspection')}`;
-            window.open(`https://wa.me/919562429031?text=${msg}`, '_blank');
+            const btn = e.target.querySelector('button[type="submit"]');
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const place = document.getElementById('custPlace').value.trim();
+            const appliance = document.getElementById('appliance').value;
+            const issue = document.getElementById('issue').value.trim() || 'Needs inspection';
+
+            const bookingData = {
+                type: 'booking_add',
+                id: 'B' + Date.now(),
+                name,
+                phone,
+                place,
+                appliance,
+                issue,
+                status: 'New'
+            };
+
+            saveLocalBooking(bookingData);
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Saving Booking...';
+            }
+
+            if (REVIEWS_SCRIPT_URL) {
+                try {
+                    await fetch(REVIEWS_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(bookingData)
+                    });
+                } catch (_) {}
+            }
+
+            const msg =
+                `Hello Chill Point,%0A` +
+                `*New Service Booking*%0A` +
+                `ID: ${encodeURIComponent(bookingData.id)}%0A` +
+                `-----------------%0A` +
+                `*Name:* ${encodeURIComponent(name)}%0A` +
+                `*Phone:* ${encodeURIComponent(phone)}%0A` +
+                `*Location:* ${encodeURIComponent(place)}%0A` +
+                `*Appliance:* ${encodeURIComponent(appliance)}%0A` +
+                `*Issue:* ${encodeURIComponent(issue)}`;
+
+            window.location.href = `https://wa.me/919562429031?text=${msg}`;
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
         }
     </script>
 </body>
