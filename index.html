@@ -583,12 +583,36 @@
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         const isIosSafari = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
 
+        function showIosInstallGuide() {
+            if (document.getElementById('iosInstallModal')) return;
+            const modal = document.createElement('div');
+            modal.id = 'iosInstallModal';
+            modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.7);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:16px;';
+            modal.innerHTML = `
+                <div style="background:#fff;color:#0f172a;width:100%;max-width:440px;border-radius:18px;padding:22px;box-shadow:0 16px 40px rgba(0,0,0,0.35);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <strong style="font-size:1.05rem;">Install Chill Point on iPhone</strong>
+                        <button type="button" id="closeIosModal" style="border:none;background:#e2e8f0;color:#0f172a;width:30px;height:30px;border-radius:50%;font-weight:700;cursor:pointer;">✕</button>
+                    </div>
+                    <p style="font-size:0.92rem;color:#475569;margin-bottom:12px;">iPhone-ൽ ഓട്ടോമാറ്റിക് ഇൻസ്റ്റാൾ അനുവദിക്കാത്തതിനാൽ താഴെയുള്ള 2 സ്റ്റെപ്പ് ചെയ്യുക:</p>
+                    <ol style="padding-left:18px;font-size:0.94rem;margin-bottom:16px;line-height:1.7;">
+                        <li>Safari-ന്റെ താഴെയുള്ള <strong>Share (↑)</strong> ബട്ടൺ അമർത്തുക.</li>
+                        <li>ലിസ്റ്റിൽ നിന്ന് <strong>Add to Home Screen</strong> → <strong>Add</strong> ടാപ്പ് ചെയ്യുക.</li>
+                    </ol>
+                    <button type="button" id="okIosModal" style="width:100%;background:#0284c7;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;">ശരി, മനസ്സിലായി</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            const close = () => modal.remove();
+            modal.addEventListener('click', (ev) => { if (ev.target === modal) close(); });
+            document.getElementById('closeIosModal').onclick = close;
+            document.getElementById('okIosModal').onclick = close;
+        }
+
         if (!isStandalone && isIosSafari && installBtn) {
             installBtn.style.display = 'inline-flex';
             installBtn.textContent = 'Add to Home Screen (iPhone)';
-            installBtn.addEventListener('click', () => {
-                alert('iPhone-ൽ ഇൻസ്റ്റാൾ ചെയ്യാൻ താഴത്തെ Share (↑) ബട്ടൺ അമർത്തി "Add to Home Screen" തിരഞ്ഞെടുക്കുക.');
-            });
+            installBtn.addEventListener('click', showIosInstallGuide);
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
