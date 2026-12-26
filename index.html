@@ -80,11 +80,19 @@
             color: var(--white); padding: 45px 0 65px; text-align: center;
         }
 
+        .hero .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
         .hero-emblem {
+            display: block;
             width: 126px; height: 126px; border-radius: 50%; object-fit: cover;
             border: 3px solid rgba(255, 255, 255, 0.9);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); background: var(--white);
-            margin-bottom: 16px;
+            margin: 0 auto 16px;
         }
 
         .badge {
@@ -93,12 +101,12 @@
             border: 1px solid rgba(255, 255, 255, 0.28);
         }
 
-        .hero-showcase-space { min-height: 210px; margin-bottom: 10px; }
+        .hero-showcase-space { min-height: 210px; width: 100%; margin-bottom: 10px; }
         .hero h2 { font-size: 2.2rem; margin-bottom: 12px; line-height: 1.25; }
         .hero h2 .highlight-sub { color: #38bdf8; display: block; }
         .hero p { font-size: 1.02rem; color: #f1f5f9; max-width: 650px; margin: 0 auto 28px; }
 
-        .cta-group { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 420px; margin: 0 auto; }
+        .cta-group { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 420px; margin: 0 auto; }
         .btn {
             width: 100%; padding: 14px 28px; border-radius: 12px; text-decoration: none;
             font-weight: 700; font-size: 1.02rem; display: inline-flex; justify-content: center;
@@ -186,6 +194,7 @@
 
         .see-more-wrap { text-align: center; margin-bottom: 35px; }
         .see-more-wrap.works-see-more { margin-bottom: 0; margin-top: 8px; }
+        .see-more-wrap.qa-see-more { margin-bottom: 0; margin-top: 18px; }
         .see-more-btn {
             background: var(--white); color: var(--primary-dark); border: 1.5px solid var(--primary);
             padding: 10px 22px; border-radius: 999px; font-weight: 700; cursor: pointer;
@@ -200,10 +209,33 @@
         .feature-item h5 { font-size: 1.1rem; color: var(--secondary); margin-bottom: 5px; }
         .feature-item p { font-size: 0.9rem; color: var(--text-muted); }
 
+        .qa-toolbar {
+            max-width: 780px; margin: 0 auto 18px;
+            background: rgba(255, 255, 255, 0.96); border-radius: 14px; padding: 14px 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .qa-search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .qa-search-input {
+            flex: 1; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+            font-family: inherit; font-size: 0.98rem; color: var(--secondary);
+        }
+        .qa-clear-btn {
+            padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+            background: #f1f5f9; color: var(--secondary); font-weight: 700; cursor: pointer;
+        }
+        .qa-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .qa-pill {
+            border: 1px solid #bae6fd; background: #f0f9ff; color: var(--primary-dark);
+            padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+        }
+        .qa-pill.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+        .qa-result-count { margin-left: auto; font-size: 0.83rem; font-weight: 700; color: var(--text-muted); }
+
         .faq-list { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
         .faq-item {
             background: rgba(255, 255, 255, 0.96); border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden;
         }
+        .faq-item mark { background: #fef08a; color: var(--secondary); padding: 0 2px; border-radius: 2px; }
 
         .booking-card {
             background: rgba(255, 255, 255, 0.97); max-width: 600px; margin: 0 auto;
@@ -231,6 +263,7 @@
             .hero h2 { font-size: 1.85rem; }
             .hero-showcase-space { min-height: 185px; }
             .nav-link { display: none; }
+            .qa-result-count { margin-left: 0; width: 100%; }
         }
     </style>
 </head>
@@ -395,10 +428,10 @@
         <div class="container">
             <div class="section-title">
                 <h3>Questions &amp; Answers (Q&amp;A)</h3>
-                <p>Ask a question directly on the site and see our replies below</p>
+                <p>Search keywords, pick a quick category, or ask a question directly on the site</p>
             </div>
 
-            <div class="booking-card" style="margin-bottom: 28px;">
+            <div class="booking-card" style="margin-bottom: 24px;">
                 <h4 style="margin-bottom: 14px; color: var(--secondary);">Ask a Question</h4>
                 <form onsubmit="submitQuestion(event)">
                     <div class="form-group">
@@ -422,7 +455,32 @@
                 </form>
             </div>
 
+            <div class="qa-toolbar">
+                <div class="qa-search-row">
+                    <input
+                        type="search"
+                        id="qaSearch"
+                        class="qa-search-input"
+                        placeholder="Search keywords (e.g., gas, water leak, spin, PCB, noise)..."
+                        oninput="onQaFilterChange()"
+                        autocomplete="off"
+                    >
+                    <button type="button" class="qa-clear-btn" onclick="clearQaFilters()">Clear</button>
+                </div>
+                <div class="qa-filter-row" id="qaFilterPills">
+                    <button type="button" class="qa-pill active" data-filter="all" onclick="setQaFilter('all', this)">All</button>
+                    <button type="button" class="qa-pill" data-filter="ac" onclick="setQaFilter('ac', this)">AC</button>
+                    <button type="button" class="qa-pill" data-filter="fridge" onclick="setQaFilter('fridge', this)">Fridge</button>
+                    <button type="button" class="qa-pill" data-filter="washer" onclick="setQaFilter('washer', this)">Washing Machine</button>
+                    <button type="button" class="qa-pill" data-filter="general" onclick="setQaFilter('general', this)">General</button>
+                    <span class="qa-result-count" id="qaResultCount">Loading...</span>
+                </div>
+            </div>
+
             <div class="faq-list" id="faqList"></div>
+            <div class="see-more-wrap qa-see-more" id="qaSeeMoreWrap" style="display: none;">
+                <button type="button" class="see-more-btn" id="qaSeeMoreBtn" onclick="toggleShowAllQA()">See More</button>
+            </div>
         </div>
     </section>
 
@@ -476,10 +534,14 @@
         const QA_STORAGE_KEY = 'chillpoint_qa_v1';
         const INITIAL_REVIEWS_COUNT = 2;
         const INITIAL_WORKS_COUNT = 2;
+        const INITIAL_QA_COUNT = 4;
 
         let allReviewsList = [], showAllReviews = false;
         let allWorksList = [], showAllWorks = false;
         let qaList = [];
+        let qaFilter = 'all';
+        let qaQuery = '';
+        let showAllQA = false;
 
         function toggleShowAllWorks() { showAllWorks = !showAllWorks; renderWorks(allWorksList); }
 
@@ -573,6 +635,20 @@
             return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
 
+        function escapeRegExp(str) {
+            return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function highlightText(text, query) {
+            const safe = escapeHtml(text);
+            const q = String(query || '').trim();
+            if (!q) return safe;
+            const terms = q.split(/\s+/).filter(Boolean).map(escapeRegExp);
+            if (!terms.length) return safe;
+            const regex = new RegExp(`(${terms.join('|')})`, 'gi');
+            return safe.replace(regex, '<mark>$1</mark>');
+        }
+
         async function submitReview(e) {
             e.preventDefault();
             const name = document.getElementById('revName').value.trim();
@@ -601,6 +677,58 @@
             try { localStorage.setItem(QA_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
         }
 
+        function matchesQaFilter(item, filter) {
+            if (filter === 'all') return true;
+            const app = String(item.appliance || '').toLowerCase();
+            if (filter === 'ac') return app.includes('ac') || app.includes('air conditioner');
+            if (filter === 'fridge') return app.includes('fridge') || app.includes('refrigerator');
+            if (filter === 'washer') return app.includes('wash');
+            if (filter === 'general') return app.includes('general') || app.includes('pricing');
+            return true;
+        }
+
+        function getFilteredQA() {
+            const terms = qaQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            return qaList.filter(item => {
+                if (!matchesQaFilter(item, qaFilter)) return false;
+                if (!terms.length) return true;
+                const haystack = `${item.appliance || ''} ${item.name || ''} ${item.question || ''} ${item.answer || ''}`.toLowerCase();
+                return terms.every(t => haystack.includes(t));
+            });
+        }
+
+        function setQaFilter(filter, btnEl) {
+            qaFilter = filter;
+            showAllQA = false;
+            document.querySelectorAll('#qaFilterPills .qa-pill').forEach(p => p.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderQA();
+        }
+
+        function onQaFilterChange() {
+            const input = document.getElementById('qaSearch');
+            qaQuery = input ? input.value : '';
+            showAllQA = false;
+            renderQA();
+        }
+
+        function clearQaFilters() {
+            qaQuery = '';
+            qaFilter = 'all';
+            showAllQA = false;
+            const input = document.getElementById('qaSearch');
+            if (input) input.value = '';
+            document.querySelectorAll('#qaFilterPills .qa-pill').forEach(p => {
+                p.classList.toggle('active', p.dataset.filter === 'all');
+            });
+            renderQA();
+        }
+
+        function toggleShowAllQA() {
+            showAllQA = !showAllQA;
+            renderQA();
+        }
+
         function loadQA() {
             qaList = getLocalQA();
             renderQA();
@@ -619,27 +747,52 @@
 
         function renderQA() {
             const el = document.getElementById('faqList');
+            const wrap = document.getElementById('qaSeeMoreWrap');
+            const btn = document.getElementById('qaSeeMoreBtn');
+            const countEl = document.getElementById('qaResultCount');
             if (!el) return;
-            if (!qaList.length) {
-                el.innerHTML = '<p style="text-align:center;color:#e2e8f0;">No questions yet. Be the first to ask above!</p>';
+
+            const filtered = getFilteredQA();
+            const isSearching = Boolean(qaQuery.trim()) || qaFilter !== 'all';
+            const visible = (showAllQA || isSearching) ? filtered : filtered.slice(0, INITIAL_QA_COUNT);
+
+            if (countEl) {
+                countEl.textContent = isSearching
+                    ? `${filtered.length} matching question${filtered.length === 1 ? '' : 's'}`
+                    : `${qaList.length} total questions`;
+            }
+
+            if (!filtered.length) {
+                el.innerHTML = '<p style="text-align:center;color:#e2e8f0;">No matching questions found. Try another keyword or tap Clear.</p>';
+                if (wrap) wrap.style.display = 'none';
                 return;
             }
-            el.innerHTML = qaList.map(item => `
+
+            el.innerHTML = visible.map(item => `
                 <div class="faq-item" style="padding:16px 20px;">
                     <div style="font-size:0.82rem;color:var(--primary-dark);font-weight:700;margin-bottom:4px;">
-                        ${escapeHtml(item.appliance)} • Asked by ${escapeHtml(item.name)}
+                        ${highlightText(item.appliance, qaQuery)} • Asked by ${highlightText(item.name, qaQuery)}
                     </div>
                     <div style="font-weight:700;color:var(--secondary);margin-bottom:10px;">
-                        Q: ${escapeHtml(item.question)}
+                        Q: ${highlightText(item.question, qaQuery)}
                     </div>
                     ${item.answer
                         ? `<div style="background:#f0f9ff;border-left:3px solid var(--primary);padding:10px 12px;border-radius:6px;color:var(--text-main);font-size:0.95rem;">
-                               <strong>Chill Point Reply:</strong> ${escapeHtml(item.answer)}
+                               <strong>Chill Point Reply:</strong> ${highlightText(item.answer, qaQuery)}
                            </div>`
                         : `<div style="font-size:0.85rem;color:var(--text-muted);">Awaiting reply from Chill Point.</div>`
                     }
                 </div>
             `).join('');
+
+            if (wrap && btn) {
+                if (!isSearching && filtered.length > INITIAL_QA_COUNT) {
+                    wrap.style.display = 'block';
+                    btn.textContent = showAllQA ? 'Show Less' : `See More (${filtered.length - INITIAL_QA_COUNT} more)`;
+                } else {
+                    wrap.style.display = 'none';
+                }
+            }
         }
 
         async function submitQuestion(e) {
