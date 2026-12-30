@@ -3,7 +3,7 @@
     "brand": "LG",
     "appliance": "AC",
     "code": "CH 05",
-    "title": "Communication error between indoor and outdoor unit",
+    "title": "Communication  error between indoor and outdoor unit",
     "causes": ["Loose signal/control wire", "Damaged connecting cable", "Indoor/Outdoor PCB fault"],
     "diy_check": "Power off MCB for 5 minutes and restart; check visible cable connection if accessible.",
     "pro_fix": "Multimeter continuity check on signal line, terminal re-termination, or PCB repair.",
