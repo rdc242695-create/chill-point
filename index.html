@@ -136,6 +136,8 @@
         #services { background-image: url('bg-services.PNG'), linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%); }
         #services::before { background: linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(12, 74, 110, 0.84) 100%); }
 
+        #errors { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+
         #works { background-image: url('bg-works.PNG'), linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
         #works::before { background: linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(15, 23, 42, 0.88) 100%); }
 
@@ -180,6 +182,47 @@
             display: inline-block; color: var(--primary-dark); font-weight: 700; text-decoration: none;
             background: rgba(255, 255, 255, 0.88); padding: 6px 12px; border-radius: 6px;
         }
+
+        /* Error Lookup Styles */
+        .error-toolbar {
+            max-width: 860px; margin: 0 auto 20px;
+            background: rgba(255, 255, 255, 0.97); border-radius: 14px; padding: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .error-search-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .error-search-row input, .error-search-row select {
+            padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+            font-family: inherit; font-size: 0.96rem; color: var(--secondary); background: #fff;
+        }
+        .error-search-row input { flex: 1; min-width: 220px; }
+        .error-grid {
+            max-width: 860px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;
+        }
+        .error-card {
+            background: rgba(255, 255, 255, 0.97); border-radius: 14px; padding: 18px 20px;
+            border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px;
+        }
+        .error-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .error-badge {
+            background: #e0f2fe; color: var(--primary-dark); font-size: 0.78rem; font-weight: 800;
+            padding: 4px 10px; border-radius: 999px;
+        }
+        .error-code {
+            background: #fee2e2; color: #991b1b; font-size: 0.92rem; font-weight: 800;
+            padding: 4px 10px; border-radius: 8px; letter-spacing: 0.4px;
+        }
+        .error-title { font-weight: 800; color: var(--secondary); font-size: 1.02rem; }
+        .error-detail { font-size: 0.88rem; color: var(--text-main); }
+        .error-ml {
+            background: #f0f9ff; border-left: 3px solid var(--primary); padding: 8px 10px;
+            border-radius: 6px; font-size: 0.88rem; color: var(--secondary);
+        }
+        .error-book-btn {
+            margin-top: auto; background: var(--accent); color: #fff; border: none;
+            padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .error-book-btn:hover { background: #15803d; }
 
         .work-item, .review-card {
             background: rgba(255, 255, 255, 0.96); border-radius: 14px; overflow: hidden;
@@ -308,6 +351,7 @@
             </a>
             <div class="nav-links">
                 <a href="#services" class="nav-link">Services</a>
+                <a href="#errors" class="nav-link">Errors</a>
                 <a href="#works" class="nav-link">Our Works</a>
                 <a href="#reviews" class="nav-link">Reviews</a>
                 <a href="#qa" class="nav-link">Q&amp;A</a>
@@ -375,6 +419,37 @@
                     </ul>
                     <a href="https://wa.me/919562429031?text=Hello,%20I%20need%20Washing%20Machine%20service." target="_blank" class="card-link">Book Washer Service</a>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="errors">
+        <div class="container">
+            <div class="section-title">
+                <h3>Error Code Lookup</h3>
+                <p>Search AC, Refrigerator &amp; Washing Machine error codes and troubleshooting steps</p>
+            </div>
+
+            <div class="error-toolbar">
+                <div class="error-search-row">
+                    <input type="search" id="errorSearch" placeholder="Search error code or symptom (e.g., CH 05, OE, 4C, U4, sensor)..." oninput="renderErrors()" autocomplete="off">
+                    <select id="errorBrandFilter" onchange="renderErrors()">
+                        <option value="all">All Brands</option>
+                    </select>
+                    <button type="button" class="qa-clear-btn" onclick="clearErrorFilters()">Clear</button>
+                </div>
+                <div class="qa-filter-row" id="errorFilterPills">
+                    <button type="button" class="qa-pill active" data-app="all" onclick="setErrorAppFilter('all', this)">All</button>
+                    <button type="button" class="qa-pill" data-app="AC" onclick="setErrorAppFilter('AC', this)">AC</button>
+                    <button type="button" class="qa-pill" data-app="Fridge" onclick="setErrorAppFilter('Fridge', this)">Fridge</button>
+                    <button type="button" class="qa-pill" data-app="Washer" onclick="setErrorAppFilter('Washer', this)">Washing Machine</button>
+                    <span class="qa-result-count" id="errorResultCount">Loading codes...</span>
+                </div>
+            </div>
+
+            <div class="error-grid" id="errorGrid"></div>
+            <div class="see-more-wrap qa-see-more" id="errorSeeMoreWrap" style="display: none;">
+                <button type="button" class="see-more-btn" id="errorSeeMoreBtn" onclick="toggleShowAllErrors()">See More</button>
             </div>
         </div>
     </section>
@@ -567,9 +642,11 @@
         const INITIAL_REVIEWS_COUNT = 2;
         const INITIAL_WORKS_COUNT = 2;
         const INITIAL_QA_COUNT = 4;
+        const INITIAL_ERRORS_COUNT = 6;
 
         let allReviewsList = [], showAllReviews = false;
         let allWorksList = [], showAllWorks = false;
+        let allErrorsList = [], errorAppFilter = 'all', showAllErrors = false;
         let qaList = [];
         let qaFilter = 'all';
         let qaQuery = '';
@@ -638,6 +715,131 @@
             deferredInstallPrompt = null;
             if (installBtn) installBtn.style.display = 'none';
         });
+
+        /* Error Codes Lookup Logic */
+        function loadErrors() {
+            fetch('errors.json')
+                .then(r => r.json())
+                .then(items => {
+                    allErrorsList = Array.isArray(items) ? items : [];
+                    populateErrorBrands(allErrorsList);
+                    renderErrors();
+                })
+                .catch(() => {
+                    const countEl = document.getElementById('errorResultCount');
+                    if (countEl) countEl.textContent = 'errors.json not found';
+                });
+        }
+
+        function populateErrorBrands(list) {
+            const sel = document.getElementById('errorBrandFilter');
+            if (!sel) return;
+            const brands = [...new Set(list.map(x => x.brand).filter(Boolean))].sort();
+            sel.innerHTML = '<option value="all">All Brands</option>' +
+                brands.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        }
+
+        function setErrorAppFilter(app, btnEl) {
+            errorAppFilter = app;
+            showAllErrors = false;
+            document.querySelectorAll('#errorFilterPills .qa-pill').forEach(p => p.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderErrors();
+        }
+
+        function clearErrorFilters() {
+            errorAppFilter = 'all';
+            showAllErrors = false;
+            const input = document.getElementById('errorSearch');
+            const brandSel = document.getElementById('errorBrandFilter');
+            if (input) input.value = '';
+            if (brandSel) brandSel.value = 'all';
+            document.querySelectorAll('#errorFilterPills .qa-pill').forEach(p => {
+                p.classList.toggle('active', p.dataset.app === 'all');
+            });
+            renderErrors();
+        }
+
+        function toggleShowAllErrors() {
+            showAllErrors = !showAllErrors;
+            renderErrors();
+        }
+
+        function bookFromError(brand, appliance, code, title) {
+            const appSelect = document.getElementById('appliance');
+            const issueInput = document.getElementById('issue');
+            if (appSelect) {
+                if (appliance === 'AC') appSelect.value = 'Air Conditioner (AC)';
+                else if (appliance === 'Fridge') appSelect.value = 'Refrigerator / Fridge';
+                else if (appliance === 'Washer') appSelect.value = 'Washing Machine';
+            }
+            if (issueInput) {
+                issueInput.value = `Error Code: ${code} (${brand} ${appliance}) - ${title}`;
+            }
+            const bookSection = document.getElementById('book');
+            if (bookSection) bookSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderErrors() {
+            const grid = document.getElementById('errorGrid');
+            const countEl = document.getElementById('errorResultCount');
+            const wrap = document.getElementById('errorSeeMoreWrap');
+            const btn = document.getElementById('errorSeeMoreBtn');
+            if (!grid) return;
+
+            const q = (document.getElementById('errorSearch')?.value || '').trim().toLowerCase();
+            const brandVal = document.getElementById('errorBrandFilter')?.value || 'all';
+
+            const filtered = allErrorsList.filter(item => {
+                if (errorAppFilter !== 'all' && item.appliance !== errorAppFilter) return false;
+                if (brandVal !== 'all' && item.brand !== brandVal) return false;
+                if (!q) return true;
+                const haystack = [
+                    item.brand, item.appliance, item.code, item.title,
+                    (item.causes || []).join(' '), item.diy_check, item.pro_fix, item.ml_note
+                ].join(' ').toLowerCase();
+                return haystack.includes(q);
+            });
+
+            if (countEl) {
+                countEl.textContent = `${filtered.length} code${filtered.length === 1 ? '' : 's'} found`;
+            }
+
+            if (!filtered.length) {
+                grid.innerHTML = '<p style="text-align:center;color:#e2e8f0;grid-column:1/-1;">No matching error codes found.</p>';
+                if (wrap) wrap.style.display = 'none';
+                return;
+            }
+
+            const isFiltering = Boolean(q) || brandVal !== 'all' || errorAppFilter !== 'all';
+            const visible = (showAllErrors || isFiltering) ? filtered : filtered.slice(0, INITIAL_ERRORS_COUNT);
+
+            grid.innerHTML = visible.map(item => `
+                <div class="error-card">
+                    <div class="error-top">
+                        <span class="error-badge">${escapeHtml(item.brand)} • ${escapeHtml(item.appliance)}</span>
+                        <span class="error-code">${escapeHtml(item.code)}</span>
+                    </div>
+                    <div class="error-title">${escapeHtml(item.title)}</div>
+                    <div class="error-detail"><strong>Causes:</strong> ${escapeHtml((item.causes || []).join(', '))}</div>
+                    <div class="error-detail"><strong>Safe Check:</strong> ${escapeHtml(item.diy_check)}</div>
+                    <div class="error-detail"><strong>Pro Fix:</strong> ${escapeHtml(item.pro_fix)}</div>
+                    ${item.ml_note ? `<div class="error-ml">${escapeHtml(item.ml_note)}</div>` : ''}
+                    <button type="button" class="error-book-btn" onclick="bookFromError('${escapeHtml(item.brand)}','${escapeHtml(item.appliance)}','${escapeHtml(item.code)}','${escapeHtml(item.title)}')">Book Repair for ${escapeHtml(item.code)}</button>
+                </div>
+            `).join('');
+
+            if (wrap && btn) {
+                if (!isFiltering && filtered.length > INITIAL_ERRORS_COUNT) {
+                    wrap.style.display = 'block';
+                    btn.textContent = showAllErrors ? 'Show Less' : `See More (${filtered.length - INITIAL_ERRORS_COUNT} more)`;
+                } else {
+                    wrap.style.display = 'none';
+                }
+            }
+        }
+
+        loadErrors();
 
         function loadMlCache() {
             try { return JSON.parse(localStorage.getItem(ML_CACHE_KEY) || '{}'); } catch (_) { return {}; }
